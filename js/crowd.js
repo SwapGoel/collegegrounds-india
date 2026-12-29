@@ -82,7 +82,7 @@ export class Crowd{
     let c=CL[p.cn];if(!c||!pool.includes(p.cn)){p.cn=pick(pool);c=CL[p.cn];p.ct=Math.random()*c.dur*.8;return c}if(p.ct>=c.dur){p.ct%=c.dur;if(pool.length>1&&Math.random()<.7){const n=pick(pool);if(n!==p.cn){p.cn=n;p.ct=0;p.fade=.5;c=CL[n]}}}return c}
   _idle(p,f,dt){p.nf=(p.nf??4+Math.random()*14)-dt;if(p.fx){const c=CL[p.fx];if(p.ct>=c.dur-.05){p.fx=null;p.fade=.45;p.ct=0;p.cn=pick(IDLE[f]);p.nf=7+Math.random()*16}else return c}else if(p.nf<0&&!p.prop){p.fx=pick(FIDGET[f]);p.ct=0;p.fade=.45;return CL[p.fx]}return this._clip(p,IDLE[f])}
   // fills R and the pelvis height for one person
-  pose(p,M,dt){AV=M;const f=M.f?1:0,t=this.now+p.i*1.7,g=GAIT[f?'f':'m'];p.v+=(p.spd-p.v)*Math.min(1,dt*9);const v=p.pose==='tread'?2.7:p.v,ride=p.pose==='ride',swim=p.pose==='swim',go=(v>.12&&!ride&&!swim)||p.pose==='tread';let key=go?'go':p.pose,prop=p.prop||(go&&p.pose!=='phone'?null:PROP[p.pose]);RO.h=0;RO.x=RO.z=RO.pitch=0;let seat=false,ik=0;
+  pose(p,M,dt){AV=M;const f=M.f?1:0,t=this.now+p.i*1.7,g=GAIT[f?'f':'m'];p.v+=(p.spd-p.v)*Math.min(1,dt*9);const v=p.pose==='tread'?2.7:p.v,ride=p.pose==='ride'||p.pose==='moto',swim=p.pose==='swim',go=(v>.12&&!ride&&!swim)||p.pose==='tread';let key=go?'go':p.pose,prop=p.prop||(go&&p.pose!=='phone'?null:PROP[p.pose]);RO.h=0;RO.x=RO.z=RO.pitch=0;let seat=false,ik=0;
     if(key!==p.key){if(p.key&&!p.gone)p.fade=p.ft||(p.key==='go'||key==='go'?.28:.42);p.ft=0;p.key=key;p.fx=null;if(!go)p.ct=0}
     const old=p.fade>0&&!p.gone&&p.has;
     if(p.rag){p.rag.fill(M,RV);place(0,0,0);p.has=false;p.fz=0;return null}
@@ -103,6 +103,8 @@ export class Crowd{
       switch(p.pose){
         case'lap':case'floor':case'cards':{hy=.17;trunk(.14+s(t*.5)*.02,0,p.pose==='lap'?.45:.12,s(t*.5)*(p.pose==='lap'?.1:.38));leg(1,-1.42,2.25,.72,.5,.95);leg(-1,-1.3,2.2,.72,.5,.95);if(p.pose==='cards'){const e=Math.max(0,s(t*.9)-.8)*2.4;arm(1,-.55,-1.35,.12,.4,0,.7);arm(-1,-.6-e,-1.2+e*.7,.12,.5,0,.6)}else if(p.pose==='lap'){arm(1,-.5,-1.25,.14,.9,0,.5);arm(-1,-.5,-1.25,.14,.9,0,.5)}else{arm(1,-.55,-.8,.2,.7,0,.4);arm(-1,-.55+s(t*1.4)*.2,-.9+s(t*1.7)*.2,.2,.6,0,.4)}break}
         case'ride':{hy=.985;const b=p.v>7?.22:0;trunk(.3+b,0,-.3-b,0);leg(1,-1,1.2,.03,0);leg(-1,-1,1.2,.03,0);arm(1,-1,-.3,.12,1.35,-.3,1.1);arm(-1,-1,-.3,.12,1.35,-.3,1.1);ik=2;PA[2]=-.2;break}
+        case'moto':{// astride: hands on the grips, feet on the pegs, one foot down when it stands
+          const b=Math.min(1,Math.max(0,(p.v-9)/12))*.2;hy=.885;PA[2]=-.25;trunk(.24+b,0,-.2-b,s(t*.4)*.1);leg(1,-1.05,1.25,.16,.05);leg(-1,-1.05,1.25,.16,.05);arm(1,-.85,-.45,.2,1.3,-.25,1.0);arm(-1,-.85,-.45,.2,1.3,-.25,1.0);ik=6;break}
         case'drive':{// leaning back in a low seat; tall people sit lower, so that nobody's hair comes through the roof
           trunk(-.4,0,.16,s(t*.5)*.06);if(!M.sh){place(0,0,0);M.sh=P[16]+.245}hy=Math.max(.47,Math.min(.56,1.375/p.scale-M.sh))*.9/M.hip;leg(1,-1.9,1.3,.13,.1);leg(-1,-1.9,1.3,.13,.1);arm(1,-.75,-.95,.2,.5,0,1.1);arm(-1,-.75,-.95,.2,.5,0,1.1);ik=5;break}
         case'sleep':RO.pitch=-Math.PI/2;hy=.62;PA[2]=0;RO.z=-.12;trunk(0,0,.05,.25);leg(1,-.03,.06,.06,0);leg(-1,-.12,.3,.12,0);arm(1,-.12,-1.5,.12,.9,0,.4,1.2);arm(-1,.05,-.12,.2,.2,0,.4);break;
@@ -129,6 +131,7 @@ export class Crowd{
     if(ik===3){const w=Math.sin(t*9)*.006;reach(7,8,9,.115,.8+w,.37);reach(11,12,13,-.115,.8-w,.37)}else if(ik===4){reach(7,8,9,.165,.845,.33);reach(11,12,13,-.165,.845,.33)}
     if(ik===5){// both hands on the wheel, turning with it, feet on the pedals
       const k=1/p.scale,w=Math.max(-.85,Math.min(.85,p.turn||0));for(const e of[1,-1]){const q=e*1.2-w,x=Math.sin(q)*.182,u=Math.cos(q)*.182;reach(e>0?7:11,e>0?8:12,e>0?9:13,x*k,(.87+u*.9+.005)*k,(.32+u*.43-.05)*k)}reach(14,15,16,.13*k,.4*k,.72*k);reach(18,19,20,-.08*k,.41*k,.74*k)}
+    else if(ik===6){const k=1/p.scale,q=p.turn||0,C=Math.cos(q),S=Math.sin(q),g=Math.max(0,Math.min(1,1-p.v/1.6));for(const e of[1,-1]){const x=e*.3,z=-.128;reach(e>0?7:11,e>0?8:12,e>0?9:13,(x*C+z*S)*k,1.08*k,(.404+z*C-x*S)*k)}reach(14,15,16,(.2+.16*g)*k,(.385-.29*g)*k,(-.09+.12*g)*k);reach(18,19,20,-.2*k,.385*k,-.09*k)}
     else if(ik&&ik!==2){for(const[a,s]of[[14,1],[18,-1]]){const c=a+2;reach(a,a+1,c,P[c*3],Math.max(.095,P[c*3+1]+.035),P[c*3+2])}}
     else if(ik===2){for(const[a,s]of[[14,1],[18,-1]]){const u=S2(p)+(s>0?0:Math.PI);reach(a,a+1,a+2,s*.115,.29+Math.sin(u)*.165+.1,.02+Math.cos(u)*.165-.09)}reach(7,8,9,.27,1.055,.32);reach(11,12,13,-.27,1.055,.32)}
     return prop}
@@ -142,7 +145,7 @@ export class Crowd{
       p.lkT=0;if(me&&p!==me&&p.near&&p.spd<.1&&!p.rag&&(p.pose==='stand'||p.pose==='guard'||p.pose==='sit'||p.pose==='talk'||p.pose==='cook'||p.pose==='cup'||p.pose==='wave')){const mx=me.x-p.x,mz=me.z-p.z,md=Math.hypot(mx,mz);if(md<4.2&&Math.abs(me.y-p.y)<1.5){let a=Math.atan2(mx,mz)-p.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.7)p.lkT=Math.max(-.95,Math.min(.95,a))*(md<2.6?1:.6)}}
       const prop=this.pose(p,M,dt),k=p.scale;p.gone=false;
       // model space to world: turn about the pelvis, then stand the person on their spot
-      if(p.rag){QW.set(q4I);this._write(M,o,k,p.rag.x,p.rag.y,p.rag.z,0,0,0)}else{const ln=p.pose==='ride'&&p.lean||0;if(ln){RO.x-=Math.sin(ln)*P[1];RO.h+=(Math.cos(ln)-1)*P[1]}p.r0=RO.h;p.r1=RO.x;p.r2=RO.z;p.r3=RO.pitch;p.r4=ln;eul(QW,RO.pitch,0,ln);const yaw=q4Y(p.yaw);mul(QW,yaw,QW);rot(yaw,RO.x+P[0],0,RO.z+P[2]);this._write(M,o,k,p.x+V[0]*k,p.y+(P[1]+RO.h)*k,p.z+V[2]*k,P[0],P[1],P[2])}
+      if(p.rag){QW.set(q4I);this._write(M,o,k,p.rag.x,p.rag.y,p.rag.z,0,0,0)}else{const ln=(p.pose==='ride'||p.pose==='moto')&&p.lean||0;if(ln){RO.x-=Math.sin(ln)*P[1];RO.h+=(Math.cos(ln)-1)*P[1]}p.r0=RO.h;p.r1=RO.x;p.r2=RO.z;p.r3=RO.pitch;p.r4=ln;eul(QW,RO.pitch,0,ln);const yaw=q4Y(p.yaw);mul(QW,yaw,QW);rot(yaw,RO.x+P[0],0,RO.z+P[2]);this._write(M,o,k,p.x+V[0]*k,p.y+(P[1]+RO.h)*k,p.z+V[2]*k,P[0],P[1],P[2])}
       const x=o+XT*4;for(let i=0;i<12;i++)D[x+i]=p.tint[i];
       if(ds<60){const l=p.look;if(prop&&this.props[prop]&&cnt[prop]<this.props[prop].instanceMatrix.count)this._prop(p,M,prop,cnt[prop]++);if(l.bag&&!SEAT.has(p.pose)&&p.pose!=='sleep'&&p.pose!=='scroll'&&p.pose!=='lap'&&p.pose!=='floor'&&p.pose!=='cards'&&p.pose!=='swim'&&p.pose!=='fall'&&p.pose!=='drive'){this._at(M,3,0,0,0);this.bags.setMatrixAt(nb,m4);this.bags.setColorAt(nb++,col.set(l.bagc||'#2f3b45'))}if(l.glasses&&ds<26){this._at(M,5,0,M.eye[1],M.eye[2]);this.specs.setMatrixAt(ns++,m4)}}}
     this.extra?.(dt,cx,cy,cz,cam,fr,sph);S.end();for(const k in cnt){const m=this.props[k];m.count=cnt[k];m.visible=cnt[k]>0;m.instanceMatrix.needsUpdate=true}this.bags.count=nb;this.bags.visible=nb>0;this.bags.instanceMatrix.needsUpdate=true;if(this.bags.instanceColor)this.bags.instanceColor.needsUpdate=true;this.specs.count=ns;this.specs.visible=ns>0;this.specs.instanceMatrix.needsUpdate=true}

@@ -30,11 +30,13 @@ People, dogs and their movements (files in assets/people)
 Surface scans (assets/surf.webp, surfn.webp, surfs.webp)
   Made from materials by ambientCG, https://ambientcg.com, released under CC0 1.0 (public domain).
 
-Sounds of the drone and the car (assets/sound)
+Sounds of the drone, the cars and the motorbikes (assets/sound)
   Cut from recordings that were released under CC0 1.0 (public domain) on freesound.org:
   hover.wav            "Dji Mavic Mini 2 take-off UP-DOWN XY mic placement Zoom H5" by Sadiquecat, https://freesound.org/s/683300/
   start.wav, idle.wav  "car, engine, start, Chevrolet Lacetti 1.4" by AlexanderChe, https://freesound.org/s/362942/
   revs.wav             "Car Engine Contact Recording-Mini Cooper S 2019_Gunning_it" by TheLittleCrow, https://freesound.org/s/669622/
+  moto-start.wav, moto-idle.wav, moto-revs.wav
+                       "Suzuki_Gixxer_150cc Engine_Close_Idle_Turn On_Off_acceleration.wav" by Singular_Estudio, https://freesound.org/s/510227/
 
 Library shelves (data/shelf, data/books.json): only titles, authors, years and links. The books stay on the sites of their libraries.
   New books: from the catalogue of the OAPEN Library, metadata released under CC0 1.0, https://oapen.org/article/metadata

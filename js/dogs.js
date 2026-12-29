@@ -50,6 +50,8 @@ export class Dogs{
   flee(d){const P=this.P,a=Math.atan2(d.x-P.x,d.z-P.z);for(const k of[0,.7,-.7,1.4,-1.4,2.2]){const x=d.x+Math.sin(a+k)*14,z=d.z+Math.cos(a+k)*14;if(this.free(x,z)){this.goal(d,x,z,6.4,'home');return}}this.rest(d)}
   // out of the way of a car, to the side it is on already
   dodge(d,s){for(const k of[0,.45,-.45,.9,-.9]){const a=this.P.yaw+s*(1.4+k),x=d.x+Math.sin(a)*6,z=d.z+Math.cos(a)*6;if(this.free(x,z)){this.goal(d,x,z,6.4,'home');d.friend=0;return}}this.flee(d)}
+  // gets up and walks out of the way of a vehicle that comes from (x,z) in direction yaw; a friend or a dog on the run minds itself
+  shoo(d,yaw,run=1.7){if(d.mode==='tumble'||d.mode==='chase'||d.mode==='go'&&d.next==='home')return;const s=Math.sin(yaw),c=Math.cos(yaw);let b=null,bs=1e9;for(const l of[3.2,-3.2,4.6,-4.6])for(const u of[1,-1.5]){const x=d.x+c*l+s*u,z=d.z-s*l+c*u;if(!this.free(x,z)||!this.clear(d.x,d.z,x,z))continue;const e=Math.abs(l)+Math.abs(u)*.2+(d.side&&Math.sign(l)!==d.side?1:0);if(e<bs){bs=e;b=[x,z,Math.sign(l)]}}if(!b)return;d.friend=0;this.goal(d,b[0],b[1],run,'home');return true}
   close(r=1.8){let b=null,bd=r;for(const d of this.list){if(d.mode==='tumble')continue;const e=Math.hypot(d.x-this.P.x,d.z-this.P.z);if(e<bd){bd=e;b=d}}return b}
   touch(x,z,r){for(const d of this.list)if(d.mode!=='tumble'&&Math.hypot(d.x-x,d.z-z)<r)return d;return null}
   think(d,dt){const P=this.P,sp=Math.hypot(P.vx||0,P.vz||0),px=P.x-d.x,pz=P.z-d.z,pd=Math.hypot(px,pz),up=Math.abs(P.y-d.y)<1.2&&!this.indoors;let want=0;d.t-=dt;d.friend=Math.max(0,d.friend-dt);

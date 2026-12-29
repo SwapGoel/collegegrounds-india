@@ -1,5 +1,5 @@
 // Builds the outdoor campus from data/ism.json. Every texture is drawn here in code; no photograph is used.
-import * as T from '../vendor/three.module.js';import {ramdhani} from './ramdhani.js';import {gatePlan,gate,mainRoad} from './gate.js';import {MODELS,merge} from './models.js';import {carModel} from './car.js';import {H} from './layout.js';import {STYLES,facade,relief} from './facade.js';
+import * as T from '../vendor/three.module.js';import {ramdhani} from './ramdhani.js';import {gatePlan,gate,mainRoad} from './gate.js';import {MODELS,merge,painted,BIKE} from './models.js';import {moto,motoHalves} from './street.js';import {carModel} from './car.js';import {H} from './layout.js';import {STYLES,facade,relief} from './facade.js';
 import {inPoly,inBuilding,segDist,ringDist,rng,area,local,toLocal} from './geo.js';import {LOW,G,vmat,omat,L as LY,LEAF,std,ground,checker,floorTiles,partMat,roadPaint,water,glass} from './mat.js';
 export {LOW,vmat};
 const UP=new T.Vector3(0,1,0),V=(x,y,z)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
@@ -40,6 +40,12 @@ export function buildWorld(scene,map,col){
   // far things leave layer 0 (the camera); shadow casters stay on layer 3 for the wide shadow map
   W.cull=(x,z,k=1)=>{for(const l of W.lod){const d=Math.hypot(l.x-x,l.z-z)-l.r;if(d<l.range*(l.fix?1:k)&&(!l.min||d>=l.min))l.m.layers.enable(0);else l.m.layers.disable(0)}};
   const add=(geo,mat,x,y,z,ry=0,cast=true)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m};
+  // every parked cycle and motorbike can be taken: it leaves its row and becomes a thing of its own
+  W.rows=[];W.park=(k,q,r,big=true)=>{const o={k,x:q[0],z:q[1],yaw:q[2],c:q[4],put:q.put,ref:{on:true}};W.rows.push(o);if(r)col.circle(o.x,o.z,r,0,1.1,o.ref,big);return o};
+  W.near=(x,z,r)=>{let b=null,bd=r*r;for(const o of W.rows){const dx=o.x-x,dz=o.z-z,d=dx*dx+dz*dz;if(d<bd){bd=d;b=o}}return b};
+  W.unpark=o=>{const m0=new T.Matrix4().makeScale(0,0,0);for(const[m,i]of o.put||[]){m.setMatrixAt(i,m0);m.instanceMatrix.needsUpdate=true}o.ref.on=false;col.drop(o.ref,o.x,o.z);W.rows.splice(W.rows.indexOf(o),1);return W.wheels(o.k,o.x,o.z,o.yaw,o.c)};
+  // a cycle or motorbike that can be ridden
+  W.wheels=(k,x,z,yaw,c=BIKE.RED)=>{const b=add(k==='moto'?painted('moto',moto,c):painted('cycle',MODELS.bike,c),k==='moto'?omat:vmat,x,.05,z,yaw);b.kind=k;b.c=c;W.bikes.push(b);return b};
   // ---- ground surfaces: scanned grass, soil, asphalt and paving in metres
   const grass=ground({a:LY.grass,b:LY.moss,tint:[1.15,1.05,1.1],tb:[.62,.62,.8],mix:.52,soft:.2}),lawn=ground({a:LY.lawn,b:LY.grass,tint:[1.15,1.1,1.6],mix:.56,off:1}),dirt=ground({a:LY.dirt,b:LY.moss,tint:[1.75,1.7,1.75],tb:[.8,.72,.95],mix:.6,off:1}),field=ground({a:LY.moss,b:LY.dirt,tint:[.72,.72,.9],tb:[1.5,1.4,1.4],mix:.55,off:1}),
     tar=ground({a:LY.asphalt,b:LY.tar,tint:[1.16,1.08,.98],tb:[3.3,3.05,2.75],mix:.75,soft:.09,off:3,bump:.9}),paver=checker('#9f4f42','#cbb08a',.3,4),redpave=ground({a:LY.pavers,tint:[1.35,.98,.95],off:4}),concrete=ground({a:LY.cement,b:LY.concrete,tint:[1.05,1.02,1.02],tb:[.75,.7,.62],mix:.5,off:2});
@@ -176,10 +182,9 @@ export function buildWorld(scene,map,col){
   const BC=['#e2452f','#2659a8','#22282c','#3f8a4c','#e0a526','#8c4a78'];
   const rowOf=(d,n,out,list,cols,gap)=>{const t=[Math.cos(d.a),Math.sin(d.a)];for(const s of[-1,1])for(let k=0;k<n;k++){const u=s*(5+k*gap),x=d.x+d.nx*out+t[0]*u,z=d.z+d.nz*out+t[1]*u;if(nearRoad(x,z,.3)||nearPath(x,z,.2)||map.buildings.some(b=>near(x,z,b,.7))||map.fences.some(f=>segDist(x,z,[f[1],f[2]],[f[3],f[4]])<.7)||W.courts.some(c=>{const[a,b]=toLocal(c,x,z);return Math.abs(a)<c.hu+.6&&Math.abs(b)<c.hv+.6}))continue;const e=[x,z,Math.atan2(d.nx,d.nz)+(R()-.5)*.25,1,cols[R()*cols.length|0]];used.push([x,z,.5]);if(!cars.some(c=>{const a=x-c[0],b=z-c[1],s=Math.sin(c[2]),k=Math.cos(c[2]);return Math.abs(a*s+b*k)<4.4&&Math.abs(a*k-b*s)<1.9}))list.push(e)}};
   for(const b of map.buildings)for(const d of b.doors){if(d.r)continue;if(b.kind==='hostel')rowOf(d,LOW?9:20,3,bikesI,BC,.62);else if(b.name)rowOf(d,5,3,bikesI,BC,.66);if(b.name)rowOf(d,4,5.6,motos,['#8c1f28','#22282c','#27425f'],1)}
-  const bikeG=MODELS.bike();{const c=bikeG.attributes.color;for(let i=0;i<c.count;i++)if(c.getX(i)>.6&&c.getY(i)<.2)c.setXYZ(i,1,1,1)}
-  inst(bikeG,vmat,bikesI,{range:95,cell:60,cast:!LOW});inst(MODELS.motorbike(),vmat,motos,{range:120,cell:100,cast:!LOW});for(const q of motos)col.circle(q[0],q[1],.45,0,1.1,undefined,true);for(const q of bikesI)col.circle(q[0],q[1],.36,0,1.1,undefined,true);
+  inst(painted('cycle',MODELS.bike,'#ffffff'),vmat,bikesI,{range:95,cell:60,cast:!LOW,track:true});{const nr=LOW?13:34,o={cell:48,cast:!LOW,track:true};const[mp,mt]=motoHalves(),bare=motos.map(q=>Object.assign([q[0],q[1],q[2],1],{put:q.put??=[]}));inst(mp,omat,motos,{...o,range:LOW?nr/.62:nr,fix:true});inst(mt,omat,bare,{...o,range:LOW?nr/.62:nr,fix:true});inst(MODELS.motorbike(),vmat,motos,{...o,range:120,min:nr})}for(const q of motos)W.park('moto',q,.45);for(const q of bikesI)W.park('cycle',q,.36);
   // cycles you can ride
-  const ride=(x,z,yaw)=>{const m=add(MODELS.bike(),vmat,x,.05,z,yaw);W.bikes.push(m)};for(const b of map.buildings)if(b.kind==='hostel'||/Library|Lecture|New Academic|Activity|Heritage/.test(b.name)){const d=b.doors[0],p=seek(d.x+d.nx*5+Math.cos(d.a)*4.6,d.z+d.nz*5+Math.sin(d.a)*4.6,.7,20);if(p)ride(...p,toRoad(...p))}
+  const ride=(x,z,yaw)=>W.wheels('cycle',x,z,yaw);for(const b of map.buildings)if(b.kind==='hostel'||/Library|Lecture|New Academic|Activity|Heritage/.test(b.name)){const d=b.doors[0],p=seek(d.x+d.nx*5+Math.cos(d.a)*4.6,d.z+d.nz*5+Math.sin(d.a)*4.6,.7,20);if(p)ride(...p,toRoad(...p))}
   {const p=gw(3.2,8);ride(p[0],p[1],ga)}
   // ---- town houses outside the wall: filler, clearly not mapped buildings
   const hs={},hp=[];let nh=0;for(const r of map.roads){if(r.in||nh>620)continue;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<8)continue;for(let t=7;t<l;t+=15+R()*8)for(const s of[-1,1]){if(R()<.28)continue;const w=9+R()*3,nx=-(b[1]-a[1])/l*s,nz=(b[0]-a[0])/l*s,x=a[0]+(b[0]-a[0])*t/l+nx*(r.w/2+w/2+2.6),z=a[1]+(b[1]-a[1])*t/l+nz*(r.w/2+w/2+2.6);
