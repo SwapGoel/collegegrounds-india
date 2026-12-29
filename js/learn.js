@@ -1,0 +1,24 @@
+// Which subject is taught where, room and cabin names, and the library's shelves.
+import {rng} from './geo.js';import {MEN,WOMEN,SURNAME} from './crowd.js';
+// which subjects are taught in which building
+const DEPT=[[/Computer Science/,['Deep Learning','Algorithms','Machine Learning','Programming','Economics','Finance','Artificial Intelligence','Distributed Systems']],[/New Academic/,['Circuits & Electronics','Signals & Systems','Structural Engineering','Chemical Engineering','Physics','Geophysics','Control Systems','Quantum Mechanics']],
+[/New Lecture|Golden Jubilee/,['Calculus','Physics','Programming','Linear Algebra','Chemistry','Deep Learning','Economics','Probability & Statistics','Engineering Basics','Machine Learning','Thermodynamics','Differential Equations']],[/Science Block/,['Chemistry','Physics','Quantum Mechanics','Linear Algebra','Differential Equations','Astronomy']],[/Mechanical/,['Dynamics','Thermodynamics','Fluid Mechanics','Machine Design','Manufacturing Processes','Control Systems']],
+[/Fuel|Metallurgical/,['Metallurgy & Materials','Thermodynamics','Chemistry','Chemical Engineering','Fluid Mechanics']],[/Petroleum/,['Petroleum Engineering','Fluid Mechanics','Geology','Thermodynamics']],[/Humanities/,['Psychology','Sociology','Economics','Communication Skills']],[/Innovation/,['Artificial Intelligence','Blockchain','Entrepreneurship','Deep Learning']],[/Heritage/,['Geology','Mining Engineering','Geography','Environmental Engineering']],[/Building A/,['Environmental Engineering','Biology','Chemistry','Geography']],[/Building B/,['Mining Engineering','Machine Design','Engineering Basics','Dynamics']]];
+export const subjectsOf=b=>(DEPT.find(d=>d[0].test(b.name))||[0,['Calculus','Physics','Programming','Economics']])[1];
+const LABS=['Computer Lab','Electronics Lab','Materials Lab','Fluids Lab','Robotics Lab','Physics Lab','Chemistry Lab','GIS Lab'],CLUBS=['Music Club','Drama Club','Coding Club','Photography Club','Robotics Club','Chess & Carrom','Dance Club','Literary Club','Astronomy Club','Quiz Club'];
+export function roomInfo(b,r){const R=rng(b.seed*3+r.n*17+5),su=subjectsOf(b),subject=su[(r.n*7+(r.n/100|0))%su.length];
+  if(r.t==='class')return{sign:`${/Lecture/.test(b.name)?'LH':'Room'} ${r.n}  ${subject}`,subject};
+  if(r.t==='cabin'){const g=R()<.38?'f':'m',nm=(g==='f'?WOMEN:MEN)[R()*40|0];return{sign:`${r.n}  Prof. ${nm[0]}. ${SURNAME[R()*20|0]}`,g,prof:true}}
+  if(r.t==='lab')return{sign:`${r.n}  ${LABS[(r.n+b.seed)%8]}`,subject};if(r.t==='rlab')return{sign:`${r.n}  Research Scholars`,subject};if(r.t==='club')return{sign:`${r.n}  ${CLUBS[r.n%10]}`};
+  if(r.t==='bath'||r.t==='wash')return{sign:'WASHROOM'};if(r.t==='office')return{sign:`${r.n}  OFFICE`};if(r.t==='ward')return{sign:`${r.n}  Ward`};return{sign:String(r.n)}}
+export const HALL=/Opal|Emerald|Rosaline/;           // women's hostels
+// ---- the library. Every shelf comes with the game: newer open access books (m) and classics from before 1931 (c), as [title, author, year, id].
+export const SHELVES=['Science','Engineering','Mathematics','Computers','Physics','Chemistry','Geology','Mining','Biology','Astronomy','Economics','Business','Psychology','Philosophy','History','History of India','Literature','Poetry','Biography','Art','Music','Travel','Sports','Medicine','Law','Education','Language','Adventure','Mystery','Architecture'],BOOKS=9972;
+let books=null;export const textbooks=async()=>books||(books=await(await fetch('data/books.json')).json());
+const kept={},pack=(L,m)=>L.map(b=>({t:b[0],a:b[1],y:b[2],id:b[3],m}));
+export const shelf=async k=>kept[k]||(kept[k]=await fetch(`data/shelf/${k.toLowerCase().replace(/ /g,'-')}.json`).then(r=>r.json()).then(j=>({m:pack(j.m,true),c:pack(j.c,false),seen:new Set()})));
+export const linkOf=b=>b.m?'https://library.oapen.org/handle/20.500.12657/'+b.id:'https://archive.org/details/'+encodeURIComponent(b.id);
+// a handful that you have not had in your hands yet
+export async function some(k,n=8){const S=await shelf(k),take=(L,q)=>{let F=L.filter(b=>!S.seen.has(b.id));if(F.length<q){for(const b of L)S.seen.delete(b.id);F=[...L]}const o=[];while(o.length<q&&F.length){const b=F.splice(Math.random()*F.length|0,1)[0];S.seen.add(b.id);o.push(b)}return o},m=take(S.m,S.m.length?n>>1:0);return{m,c:take(S.c,n-m.length)}}
+const plain=s=>s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export async function findBooks(q,n=40){const W=plain(q).split(' ').filter(Boolean);if(!W.length)return[];const A=await Promise.all(SHELVES.map(async k=>{const S=await shelf(k);return[...S.m,...S.c].map(b=>[b,k])})),seen=new Set(),o=[];for(const[b,k]of A.flat()){const T=' '+plain(b.t),H=T+' '+plain(b.a+' '+k);const id=T+plain(b.a);if(!W.every(w=>H.includes(' '+w))||seen.has(id))continue;seen.add(id);o.push([W.filter(w=>T.includes(' '+w)).length+(T.startsWith(' '+W.join(' '))?2:0)+(b.m?.2:0),b])}return o.sort((x,y)=>y[0]-x[0]).slice(0,n).map(x=>x[1])}

@@ -1,0 +1,20 @@
+// Things people hold or wear. Hand props sit at the palm: fingers point along -y, the thumb side is +z, the palm faces +x.
+import * as T from '../vendor/three.module.js';import {merge} from './models.js';
+const M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz)),box=(w,h,d,x,y,z,c,rx=0,ry=0,rz=0)=>[new T.BoxGeometry(w,h,d),c,M(x,y,z,rx,ry,rz)],cyl=(r,h,x,y,z,c,rx=0,rz=0,n=12,r2=r)=>[new T.CylinderGeometry(r2,r,h,n),c,M(x,y,z,rx,0,rz)];
+const round=(w,h,d,r,x,y,z,c,rx=0,ry=0,rz=0)=>{const s=new T.Shape(),a=w/2-r,b=h/2-r;s.absarc(a,b,r,0,Math.PI/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);s.absarc(a,-b,r,Math.PI*1.5,Math.PI*2);const g=new T.ExtrudeGeometry(s,{depth:d-r*1.2,bevelEnabled:true,bevelSize:r*.6,bevelThickness:r*.6,bevelSegments:2,curveSegments:4});g.translate(0,0,-(d-r*1.2)/2);return[g,c,M(x,y,z,rx,ry,rz)]};
+const tube=(pts,r,c,n=16)=>[new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,6),c,M()];
+export const HANDY={
+  phone:()=>merge([round(.072,.15,.009,.01,.03,-.03,.012,'#101114',0,Math.PI/2),box(.0012,.136,.063,.0365,-.03,.012,'#a9d8f5')]),
+  book:()=>merge([box(.17,.006,.24,-.086,0,0,'#9c3026',0,0,.1),box(.17,.006,.24,.086,0,0,'#9c3026',0,0,-.1),box(.162,.016,.228,-.082,.011,0,'#f5efe0',0,0,.1),box(.162,.016,.228,.082,.011,0,'#f5efe0',0,0,-.1),...[-.07,-.045,-.02,.005,.03,.055].flatMap(z=>[box(.12,.001,.006,-.084,.0205,z,'#77736a',0,0,.1),box(.12,.001,.006,.084,.0205,z,'#77736a',0,0,-.1)])]),
+  papers:()=>merge([box(.21,.002,.297,0,0,0,'#fbfaf5'),...[-.1,-.07,-.04,-.01,.02,.05,.08].map(z=>box(.16,.001,.005,0,.0016,z,'#8a8a88'))]),
+  racket:()=>merge([[new T.TorusGeometry(.108,.006,6,28),'#d9372a',M(.02,-.02,.53,Math.PI/2,0,0,.86,1.12,1)],...[-.075,-.05,-.025,0,.025,.05,.075].map(x=>box(.0015,.0015,.21-Math.abs(x)*.7,.02+x,-.02,.53,'#f4f4ee')),...[-.09,-.06,-.03,0,.03,.06,.09].map(z=>box(.18-Math.abs(z)*.6,.0015,.0015,.02,-.02,.53+z,'#f4f4ee')),cyl(.0042,.27,.02,-.02,.28,'#1b1d22',Math.PI/2),cyl(.013,.16,.02,-.02,.05,'#26305a',Math.PI/2)]),
+  paddle:()=>merge([[new T.CylinderGeometry(.078,.078,.014,26),'#b3231b',M(.02,-.02,.15,0,0,0)],[new T.CylinderGeometry(.079,.079,.005,26),'#caa06a',M(.02,-.02,.15)],box(.026,.022,.1,.02,-.02,.035,'#b98552')]),
+  cards:()=>merge([-2,-1,0,1,2].map(i=>[new T.BoxGeometry(.057,.088,.0012),i%2?'#fdfdfb':'#f6f1ea',M(.03,-.03,.05+i*.012,-.3,Math.PI/2,i*.22)])),
+  stick:()=>merge([cyl(.0145,1.28,.02,.64,.02,'#8a5a30',0,0,9,.0125),cyl(.016,.05,.02,.025,.02,'#3a3a3a')]),
+  cup:()=>{const p=[[.021,0],[.024,.002],[.033,.078],[.0315,.078],[.022,.006],[0,.006]].map(a=>new T.Vector2(...a));return merge([[new T.LatheGeometry(p,16),'#f2ede2',M(.045,-.02,-.02,Math.PI/2)],[new T.CircleGeometry(.029,16),'#a5673a',M(.045,-.02,.046)]])},
+  bat:()=>merge([cyl(.0165,.3,.02,-.02,-.05,'#2a3a7a',Math.PI/2),round(.108,.52,.045,.012,.02,-.02,-.46,'#d9b98a',Math.PI/2,0,0)])};
+// back is -z, the shoulders are about .17 above and .2 to each side of the chest joint
+export const BAG=()=>merge([round(.29,.42,.15,.05,0,-.03,-.2,'#fff'),round(.225,.2,.055,.035,0,-.115,-.298,'#e4e4e4'),round(.2,.1,.04,.03,0,.075,-.285,'#d2d2d2'),box(.2,.006,.006,0,-.02,-.328,'#8c8c8c'),box(.17,.006,.006,0,.12,-.308,'#8c8c8c'),tube([[-.05,.185,-.2],[0,.215,-.2],[.05,.185,-.2]],.009,'#4a4a4a',8),
+  ...[-1,1].map(s=>tube([[s*.075,.16,-.135],[s*.105,.185,-.07],[s*.122,.16,.035],[s*.135,.05,.105],[s*.15,-.09,.07],[s*.155,-.17,-.06],[s*.125,-.2,-.13]],.017,'#555',22))]);
+export const SPECS=()=>{const lens=s=>new T.TubeGeometry(new T.CatmullRomCurve3([[-.026,.013],[-.012,.019],[.014,.019],[.027,.012],[.024,-.008],[.008,-.019],[-.012,-.018],[-.025,-.006]].map(([x,y])=>new T.Vector3(s*.033+x*s,y,.024-Math.abs(x)*.05)),true),26,.0017,5,true);
+  return merge([[lens(1),'#111',M()],[lens(-1),'#111',M()],tube([[-.008,.006,.028],[0,.009,.03],[.008,.006,.028]],.0016,'#111',6),...[-1,1].map(s=>tube([[s*.06,.01,.02],[s*.068,.01,-.02],[s*.07,.006,-.075],[s*.068,-.012,-.1]],.0017,'#111',10))])};

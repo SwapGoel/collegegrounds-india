@@ -1,0 +1,59 @@
+Collegegrounds India: credits and licences for the parts that come from others
+===============================================================================
+
+People, dogs and their movements (files in assets/people)
+  Adapted from the Microsoft Rocketbox Avatar Library: reduced, repacked and recoloured.
+  https://github.com/microsoft/Microsoft-Rocketbox
+
+  MIT License
+  
+  Copyright (c) 2020 Microsoft
+  
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+  
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+Surface scans (assets/surf.webp, surfn.webp, surfs.webp)
+  Made from materials by ambientCG, https://ambientcg.com, released under CC0 1.0 (public domain).
+
+Sounds of the drone and the car (assets/sound)
+  Cut from recordings that were released under CC0 1.0 (public domain) on freesound.org:
+  hover.wav            "Dji Mavic Mini 2 take-off UP-DOWN XY mic placement Zoom H5" by Sadiquecat, https://freesound.org/s/683300/
+  start.wav, idle.wav  "car, engine, start, Chevrolet Lacetti 1.4" by AlexanderChe, https://freesound.org/s/362942/
+  revs.wav             "Car Engine Contact Recording-Mini Cooper S 2019_Gunning_it" by TheLittleCrow, https://freesound.org/s/669622/
+
+Library shelves (data/shelf, data/books.json): only titles, authors, years and links. The books stay on the sites of their libraries.
+  New books: from the catalogue of the OAPEN Library, metadata released under CC0 1.0, https://oapen.org/article/metadata
+             Every book there has its own open licence, which is shown on its page.
+  Classics:  printed before 1931, titles and links from the Internet Archive, https://archive.org
+  Textbooks: links to OpenStax, https://openstax.org
+
+Lectures (data/lectures.json): only titles and links of public YouTube playlists
+  Every video belongs to the channel that is named with it and plays in YouTube's own player.
+
+three.js (vendor/)
+  MIT License, see vendor/three-LICENSE.txt.
+
+Campus outlines (data/ism.json)
+  Contains data from OpenStreetMap, (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0.
+  https://www.openstreetmap.org/copyright
+
+Air quality on the screen at the gate
+  CAMS forecast data through Open-Meteo, https://open-meteo.com, CC BY 4.0.
+
+Fonts
+  Baloo 2 and Hind, SIL Open Font License 1.1, served by Google Fonts.
