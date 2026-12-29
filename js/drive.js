@@ -7,7 +7,7 @@ const BODY=[[.42,1.42,.46],[-.42,1.42,.46],[0,.6,.86],[0,-.6,.86],[.42,-1.42,.46
 const BASE=CAR.front-CAR.rear,TOP=[10.5,23],GRIP=[6,10.5],GEAR=[0,6.5,12,17.5,26],NEAR=LOW?16:46;   // soft ground first, tarmac second
 export class Cars{
   // needs: scene, W, col, P (the player), me (the player's body), crowd, dogs, falls, ball, seated, audio(), tone, hiss, toast, say(person), moved()
-  constructor(o){Object.assign(this,o);this.v=this.w=this.steer=this.gas=this.roll=this.pitch=this.rv=this.pv=this.acc=this.spin=this.dist=this.stall=this.shake=this.skid=this.rpm=this.honk=this.calm=this.told=this.kick=this.rub=this.gear=this.shift=this.load=0;this.y=.05;this.cur=null;this.left=[];this.braking=this.backing=false;this.t=9;this.from=null;this.rides=0;
+  constructor(o){Object.assign(this,o);this.v=this.w=this.steer=this.gas=this.roll=this.pitch=this.rv=this.pv=this.acc=this.spin=this.dist=this.stall=this.shake=this.skid=this.rpm=this.honk=this.calm=this.told=this.kick=this.rub=this.gear=this.shift=this.load=0;this.y=.05;this.cur=null;this.left=this.W.cars.filter(c=>c.out);this.braking=this.backing=false;this.t=9;this.from=null;this.rides=0;
     const d=driveModel(),R=this.rig=new T.Group(),B=this.body=new T.Group(),mk=(g,m,p=B,cast=true)=>{const q=new T.Mesh(g,m);q.castShadow=cast;q.receiveShadow=true;p.add(q);return q},lamp=(g,c,k)=>{const q=mk(g,new T.MeshBasicMaterial({color:c}),B,false);q.material.color.multiplyScalar(k);q.receiveShadow=q.visible=false;return q};
     R.add(B);R.visible=false;this.paint=partMat({},true);this.solid=[mk(d.paint,this.paint),mk(d.trim,omat)];this.glass=mk(d.glass,glass('#1b2624',.24),B,false);
     const s=new T.Group();s.position.set(...CAR.wheel);s.rotation.x=.45;B.add(s);this.hub=mk(d.steer,omat,s,false);

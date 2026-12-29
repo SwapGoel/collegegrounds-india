@@ -21,8 +21,10 @@ let api=null;const live=new Set();
 export const page={barred:false};   // true once this page has refused anything from YouTube
 const loadApi=()=>api||(api=new Promise((ok,no)=>{if(window.YT?.Player)return ok(window.YT);const old=window.onYouTubeIframeAPIReady,bad=()=>{api=null;no(new Error('blocked'))},s=document.createElement('script');window.onYouTubeIframeAPIReady=()=>{old?.();ok(window.YT)};s.src='https://www.youtube.com/iframe_api';s.onerror=bad;setTimeout(bad,15000);document.head.append(s)}));
 document.addEventListener('securitypolicyviolation',e=>{if(/youtube|ytimg/.test(e.blockedURI)){page.barred=true;for(const t of live)t.fail()}});
-// after a click into the video the keys belong to the player; they come back as soon as the pointer leaves it
-addEventListener('pointermove',()=>{const a=document.activeElement;if(live.size&&a?.tagName==='IFRAME'){a.blur();focus()}},{passive:true});
+// a click into the video hands the keyboard to the player. It comes back by itself a moment later, so that Esc always leads out.
+// Whoever got there with the Tab key keeps it.
+let tab=-1e9;const keysBack=()=>{const a=document.activeElement;if(live.size&&a?.tagName==='IFRAME'){a.blur();focus()}};
+addEventListener('keydown',e=>{if(e.key==='Tab')tab=performance.now()},true);addEventListener('blur',()=>{if(performance.now()-tab>500)setTimeout(()=>{if(document.hasFocus())keysBack()},300)});addEventListener('pointermove',keysBack,{passive:true});
 export class Tube{ // on: ended(), playing(), error(code), fail() - fail means that this page may not show the player at all
   constructor(box,on){this.box=box;this.on=on;live.add(this)}
   fail(){if(this.dead||this.failed)return;this.failed=true;this.box.replaceChildren();this.on.fail?.()}
@@ -30,5 +32,7 @@ export class Tube{ // on: ended(), playing(), error(code), fail() - fail means t
     try{const YT=await loadApi();if(this.dead||this.failed)return;const d=document.createElement('div');this.box.replaceChildren(d);const slow=setTimeout(()=>{if(!this.ready)this.fail()},20000),first=this.id,V={autoplay:1,playsinline:1,rel:0,origin:location.origin};if(!first)Object.assign(V,{listType:'playlist',list:this.list});
       this.p=new YT.Player(d,{width:'100%',height:'100%',videoId:first||undefined,host:'https://www.youtube-nocookie.com',playerVars:V,events:{onReady:e=>{clearTimeout(slow);this.ready=true;if(this.id!==first)this.play(this.id,this.list);else if(!this.held)e.target.playVideo()},onStateChange:e=>{if(e.data===0)this.on.ended?.();else if(e.data===1)this.on.playing?.(e.target.getVideoData?.().title)},onError:e=>this.on.error?.(e.data)}})}
     catch{this.fail()}}
+  // the usual keys of the player: pause, ten seconds back or on, sound off
+  key(c){const p=this.p;if(!this.ready||!['Space','KeyK','ArrowLeft','ArrowRight','KeyM'].includes(c)||c==='Space'&&document.activeElement?.tagName==='BUTTON')return false;if(c==='KeyM')p.isMuted()?p.unMute():p.mute();else if(c[0]==='A')p.seekTo(Math.max(0,p.getCurrentTime()+(c==='ArrowLeft'?-10:10)),true);else p.getPlayerState()===1?p.pauseVideo():p.playVideo();return true}
   hold(on){this.held=on;this.box.style.visibility=on?'hidden':'';if(this.ready)on?this.p.pauseVideo():this.p.playVideo()}
   close(){this.dead=true;live.delete(this);try{this.p?.destroy()}catch{}this.box.replaceChildren()}}

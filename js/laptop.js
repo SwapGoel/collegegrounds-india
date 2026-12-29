@@ -22,5 +22,5 @@ export class Laptop{ // o: name, status, tap(), books(), study()|null, ask(subje
   next(){if(this.at>=0&&this.at+1<this.L.length)this.play(this.L[this.at+1],this.at+1)}
   link(){this.links=true;this.yt.hidden=true;this.card.hidden=false;this.card.replaceChildren(el('b',{textContent:this.v.t}),el('p',{textContent:'This page may not play YouTube inside the game, so the video opens in a new tab.'}),el('a',{className:'go',href:watch(this.v.id,this.v.l),target:'_blank',rel:'noopener',textContent:'Watch it on YouTube'}))}
   hold(on){if(this.tube&&!this.links)this.tube.hold(on)}
-  key(c){if(c==='Escape'){this.end();return true}return false}
+  key(c){if(c==='Escape'){this.end();return true}return!!this.tube&&!this.links&&this.tube.key(c)}
   end(){if(this.gone)return;this.gone=true;document.removeEventListener('securitypolicyviolation',this.sec);this.tube?.close();this.el.remove();this.onend()}}
